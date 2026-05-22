@@ -83,11 +83,12 @@ deploy:staging:
     - ssh-keyscan -H $STAGING_HOST >> ~/.ssh/known_hosts
   script:
     - |
+      scp -r docker/ admin@$STAGING_HOST:/opt/taiga/
       ssh admin@$STAGING_HOST "
         echo '$CI_REGISTRY_PASSWORD' | sudo docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin &&
         cd /opt/taiga &&
         sudo docker pull $DOCKER_IMAGE:latest &&
-        sudo docker compose -f docker-compose.staging.yml up -d taiga-back taiga-async
+        sudo docker compose -f docker/docker-compose.staging.yml up -d taiga-back taiga-async
       "
   environment:
     name: staging
