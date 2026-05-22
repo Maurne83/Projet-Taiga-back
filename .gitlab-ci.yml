@@ -86,8 +86,8 @@ deploy:staging:
       ssh admin@$STAGING_HOST "
         echo '$CI_REGISTRY_PASSWORD' | sudo docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin &&
         sudo docker pull $DOCKER_IMAGE:latest &&
-        sudo docker service update --image $DOCKER_IMAGE:latest taiga_taiga-back &&
-        sudo docker service update --image $DOCKER_IMAGE:latest taiga_taiga-async
+        sudo docker service update --with-registry-auth --image $DOCKER_IMAGE:latest taiga_taiga-back &&
+        sudo docker service update --with-registry-auth --image $DOCKER_IMAGE:latest taiga_taiga-async
       "
   environment:
     name: staging
