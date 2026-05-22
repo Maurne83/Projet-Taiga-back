@@ -20,7 +20,11 @@ WORKDIR /taiga-back
 RUN apt-get update && apt-get install -y \
     libpq5 \
     gettext \
+    gosu \
     && rm -rf /var/lib/apt/lists/*
+
+# Créer utilisateur taiga comme l'image officielle
+RUN groupadd -r taiga && useradd -r -g taiga taiga
 
 COPY --from=builder /root/.local /root/.local
 COPY . .
@@ -29,11 +33,9 @@ ENV PATH=/root/.local/bin:$PATH
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-# Utiliser l'entrypoint officiel de Taiga
 RUN chmod +x docker/entrypoint.sh
 RUN chmod +x docker/async_entrypoint.sh
 
 EXPOSE 8000
 
 ENTRYPOINT ["docker/entrypoint.sh"]
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "4", "taiga.wsgi:application"]
