@@ -84,8 +84,8 @@ deploy:staging:
   script:
     - ssh admin@$STAGING_HOST "
         cd /opt/taiga &&
-        docker pull $DOCKER_IMAGE:latest &&
-        docker compose -f docker-compose.staging.yml up -d taiga-back taiga-async
+        sudo docker pull $DOCKER_IMAGE:latest &&
+        sudo docker compose -f docker-compose.staging.yml up -d taiga-back taiga-async
       "
   environment:
     name: staging
