@@ -32,6 +32,7 @@ COPY . .
 ENV PATH=/root/.local/bin:$PATH
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
+ENV DJANGO_SETTINGS_MODULE=settings.config
 
 RUN chmod +x docker/entrypoint.sh
 RUN chmod +x docker/async_entrypoint.sh
