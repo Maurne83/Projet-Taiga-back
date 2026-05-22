@@ -23,11 +23,13 @@ RUN apt-get update && apt-get install -y \
     gosu \
     && rm -rf /var/lib/apt/lists/*
 
-# Créer utilisateur taiga comme l'image officielle
 RUN groupadd -r taiga && useradd -r -g taiga taiga
 
 COPY --from=builder /root/.local /root/.local
 COPY . .
+
+# Copier la config Docker dans les settings
+COPY docker/config.py settings/config.py
 
 ENV PATH=/root/.local/bin:$PATH
 ENV PYTHONDONTWRITEBYTECODE=1
