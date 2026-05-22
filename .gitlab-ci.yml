@@ -22,6 +22,7 @@ test:
     POSTGRES_PASSWORD: taiga
     POSTGRES_HOST: postgres
   before_script:
+    - apt-get update && apt-get install -y libpq-dev gcc
     - pip install -r requirements.txt
   script:
     - python manage.py test
