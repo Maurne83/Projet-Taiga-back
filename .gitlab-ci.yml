@@ -11,21 +11,19 @@ variables:
 # Test
 test:
   stage: test
-  image: python:3.11-slim
+  image: node:18-alpine
   tags:
     - taiga-runner
-  services:
-    - postgres:14
-  variables:
-    POSTGRES_DB: taiga_test
-    POSTGRES_USER: taiga
-    POSTGRES_PASSWORD: taiga
-    POSTGRES_HOST: postgres
-  before_script:
-    - apt-get update && apt-get install -y libpq-dev gcc
-    - pip install -r requirements.txt
+  cache:
+    key: taiga-front-node-modules
+    paths:
+      - node_modules/
   script:
-    - python manage.py test
+    - apk add --no-cache git
+    - git config --global url.https://github.com/.insteadOf ssh://git@github.com/
+    - git config --global url.https://github.com/.insteadOf git@github.com:
+    - npm install --legacy-peer-deps
+    - npm run scss-lint
   rules:
     - if: $CI_COMMIT_BRANCH == "staging"
     - if: $CI_COMMIT_BRANCH == "main"
