@@ -19,11 +19,12 @@ test:
     paths:
       - node_modules/
   script:
-    - apk add --no-cache git
-    - git config --global url.https://github.com/.insteadOf ssh://git@github.com/
-    - git config --global url.https://github.com/.insteadOf git@github.com:
-    - npm install --legacy-peer-deps
-    - "npm run scss-lint"
+    - |
+      apk add --no-cache git
+      git config --global url.https://github.com/.insteadOf ssh://git@github.com/
+      git config --global url.https://github.com/.insteadOf git@github.com:
+      npm install --legacy-peer-deps
+      npm run scss-lint
   rules:
     - if: $CI_COMMIT_BRANCH == "staging"
     - if: $CI_COMMIT_BRANCH == "main"
