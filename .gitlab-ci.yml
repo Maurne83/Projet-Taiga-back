@@ -23,7 +23,7 @@ test:
     - git config --global url.https://github.com/.insteadOf ssh://git@github.com/
     - git config --global url.https://github.com/.insteadOf git@github.com:
     - npm install --legacy-peer-deps
-    - npm run scss-lint
+    - "npm run scss-lint"
   rules:
     - if: $CI_COMMIT_BRANCH == "staging"
     - if: $CI_COMMIT_BRANCH == "main"
