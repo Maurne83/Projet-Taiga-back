@@ -31,6 +31,29 @@ test:
     - if: $CI_COMMIT_BRANCH == "main"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
+sonar:
+  stage: test
+  image: python:3.11-slim
+  tags:
+    - taiga-runner
+  before_script:
+    - apt-get update && apt-get install -y libpq-dev gcc curl --no-install-recommends
+    - pip install -r requirements.txt --break-system-packages
+    - curl -sSLo sonar-scanner.zip https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip
+    - unzip sonar-scanner.zip
+    - export PATH=$PATH:$(pwd)/sonar-scanner-5.0.1.3006-linux/bin
+  script:
+    - sonar-scanner
+        -Dsonar.projectKey=taigacap26_taiga-back
+        -Dsonar.organization=taigacap26
+        -Dsonar.sources=taiga
+        -Dsonar.host.url=https://sonarcloud.io
+        -Dsonar.token=$SONAR_TOKEN
+        -Dsonar.python.version=3.11
+  rules:
+    - if: $CI_COMMIT_BRANCH == "staging"
+    - if: $CI_COMMIT_BRANCH == "main"
+
 # Build
 build:
   stage: build
