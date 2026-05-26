@@ -28,7 +28,7 @@ test:
     - apt-get update && apt-get install -y libpq-dev gcc
     - pip install -r requirements.txt
     - pip install -r requirements-tests.txt
-    - pip install coverage
+    - pip install coverage python-jose
   script:
     - coverage run -m pytest
     - coverage report
