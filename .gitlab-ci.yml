@@ -23,22 +23,11 @@ test:
     POSTGRES_USER: taiga
     POSTGRES_PASSWORD: taiga
     POSTGRES_HOST: postgres
-    DJANGO_SETTINGS_MODULE: tests.config
   before_script:
     - apt-get update && apt-get install -y libpq-dev gcc
     - pip install -r requirements.txt
-    - pip install -r requirements-tests.txt
-    - pip install coverage python-jose
   script:
-    - coverage run -m pytest
-    - coverage report
-    - coverage xml
-  coverage: '/TOTAL.*\s+(\d+%)$/'
-  artifacts:
-    reports:
-      coverage_report:
-        coverage_format: cobertura
-        path: coverage.xml
+    - python manage.py test
   rules:
     - if: $CI_COMMIT_BRANCH == "staging"
     - if: $CI_COMMIT_BRANCH == "main"
