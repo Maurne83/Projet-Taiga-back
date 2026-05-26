@@ -26,7 +26,8 @@ test:
   before_script:
     - apt-get update && apt-get install -y libpq-dev gcc
     - pip install -r requirements.txt
-    - pip install coverage pytest pytest-django
+    - pip install -r requirements-tests.txt
+    - pip install coverage
   script:
     - coverage run -m pytest
     - coverage report
