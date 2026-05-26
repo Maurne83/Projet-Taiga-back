@@ -4,7 +4,7 @@ stages:
   - push
   - deploy
   - load-test
-  - healtcheck
+  - healthcheck
 
 variables:
   DOCKER_IMAGE: $CI_REGISTRY_IMAGE/taiga-back
