@@ -28,7 +28,7 @@ test:
     - pip install -r requirements.txt
     - pip install coverage
   script:
-    - coverage run manage.py test
+    - coverage run -m pytest
     - coverage report
     - coverage xml
   coverage: '/TOTAL.*\s+(\d+%)$/'
