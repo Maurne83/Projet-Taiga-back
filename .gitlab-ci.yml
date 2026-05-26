@@ -19,7 +19,7 @@ test:
   services:
     - postgres:14
   variables:
-    POSTGRES_DB: taiga_test
+    POSTGRES_DB: taiga
     POSTGRES_USER: taiga
     POSTGRES_PASSWORD: taiga
     POSTGRES_HOST: postgres
