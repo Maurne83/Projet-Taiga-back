@@ -23,6 +23,7 @@ test:
     POSTGRES_USER: taiga
     POSTGRES_PASSWORD: taiga
     POSTGRES_HOST: postgres
+    DJANGO_SETTINGS_MODULE: tests.config
   before_script:
     - apt-get update && apt-get install -y libpq-dev gcc
     - pip install -r requirements.txt
