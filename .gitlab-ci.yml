@@ -69,6 +69,20 @@ sonar:
     - if: $CI_COMMIT_BRANCH == "staging"
     - if: $CI_COMMIT_BRANCH == "main"
 
+lint:
+  stage: test
+  image: python:3.11-slim
+  tags:
+    - taiga-runner
+  before_script:
+    - pip install flake8
+  script:
+    - flake8 taiga/ --max-line-length=120 --statistics || true
+  allow_failure: true
+  rules:
+    - if: $CI_COMMIT_BRANCH == "staging"
+    - if: $CI_COMMIT_BRANCH == "main"
+
 # Build
 build:
   stage: build
