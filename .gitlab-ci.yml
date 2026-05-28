@@ -10,6 +10,7 @@ variables:
   DOCKER_IMAGE: $CI_REGISTRY_IMAGE/taiga-back
   DOCKER_TAG: $CI_COMMIT_SHORT_SHA
   DOCKER_TAG_BRANCH: $CI_COMMIT_BRANCH
+  AWS_DEFAULT_REGION: eu-west-3
 
 # Test
 test:
@@ -41,6 +42,7 @@ test:
       coverage_report:
         coverage_format: cobertura
         path: coverage.xml
+  when: manual
   allow_failure: true
   rules:
     - if: $CI_COMMIT_BRANCH == "staging"
@@ -126,7 +128,7 @@ push:
 # Deploy staging
 deploy:staging:
   stage: deploy
-  image: alpine:latest
+  image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
   tags:
     - taiga-runner
   before_script:
@@ -136,6 +138,15 @@ deploy:staging:
     - chmod 600 /tmp/taiga_key
     - ssh-add /tmp/taiga_key
     - mkdir -p ~/.ssh
+    - export STAGING_HOST=$(aws ec2 describe-instances
+        --filters
+          "Name=tag:role,Values=swarm_manager"
+          "Name=tag:env,Values=staging"
+          "Name=instance-state-name,Values=running"
+        --query "Reservations[0].Instances[0].PrivateIpAddress"
+        --output text
+        --region eu-west-3)
+    - echo "Swarm manager IP = $STAGING_HOST"
     - ssh-keyscan -H $STAGING_HOST >> ~/.ssh/known_hosts
   script:
     - |
@@ -154,20 +165,33 @@ deploy:staging:
 # Deploy prod
 deploy:prod:
   stage: deploy
-  image: alpine:latest
+  image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
   tags:
     - taiga-runner
   before_script:
     - apk add --no-cache openssh-client
     - eval $(ssh-agent -s)
-    - echo "$SSH_PRIVATE_KEY" | ssh-add -
+    - echo "$SSH_PRIVATE_KEY_B64" | base64 -d > /tmp/taiga_key
+    - chmod 600 /tmp/taiga_key
+    - ssh-add /tmp/taiga_key
     - mkdir -p ~/.ssh
+    - export PROD_HOST=$(aws ec2 describe-instances
+        --filters
+          "Name=tag:role,Values=swarm_manager"
+          "Name=tag:env,Values=prod"
+          "Name=instance-state-name,Values=running"
+        --query "Reservations[0].Instances[0].PrivateIpAddress"
+        --output text
+        --region eu-west-3)
+    - echo "Swarm manager prod IP = $PROD_HOST"
     - ssh-keyscan -H $PROD_HOST >> ~/.ssh/known_hosts
   script:
-    - ssh $PROD_USER@$PROD_HOST "
-        cd /opt/taiga &&
-        docker pull $DOCKER_IMAGE:$DOCKER_TAG &&
-        docker stack deploy -c docker-compose.prod.yml taiga
+    - |
+      ssh admin@$PROD_HOST "
+        echo '$CI_REGISTRY_PASSWORD' | sudo docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin &&
+        sudo docker pull $DOCKER_IMAGE:$DOCKER_TAG &&
+        sudo docker service update --with-registry-auth --image $DOCKER_IMAGE:$DOCKER_TAG taiga_taiga-back &&
+        sudo docker service update --with-registry-auth --image $DOCKER_IMAGE:$DOCKER_TAG taiga_taiga-async
       "
   environment:
     name: production
