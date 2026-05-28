@@ -9,6 +9,7 @@ stages:
 variables:
   DOCKER_IMAGE: $CI_REGISTRY_IMAGE/taiga-back
   DOCKER_TAG: $CI_COMMIT_SHORT_SHA
+  DOCKER_TAG_BRANCH: $CI_COMMIT_BRANCH
 
 # Test
 test:
@@ -96,6 +97,7 @@ build:
   script:
     - docker build -t $DOCKER_IMAGE:$DOCKER_TAG .
     - docker tag $DOCKER_IMAGE:$DOCKER_TAG $DOCKER_IMAGE:latest
+    - docker tag $DOCKER_IMAGE:$DOCKER_TAG $DOCKER_IMAGE:$DOCKER_TAG_BRANCH
   rules:
     - if: $CI_COMMIT_BRANCH == "staging"
     - if: $CI_COMMIT_BRANCH == "main"
@@ -113,8 +115,10 @@ push:
   script:
     - docker build -t $DOCKER_IMAGE:$DOCKER_TAG .
     - docker tag $DOCKER_IMAGE:$DOCKER_TAG $DOCKER_IMAGE:latest
+    - docker tag $DOCKER_IMAGE:$DOCKER_TAG $DOCKER_IMAGE:$DOCKER_TAG_BRANCH
     - docker push $DOCKER_IMAGE:$DOCKER_TAG
     - docker push $DOCKER_IMAGE:latest
+    - docker push $DOCKER_IMAGE:$DOCKER_TAG_BRANCH
   rules:
     - if: $CI_COMMIT_BRANCH == "staging"
     - if: $CI_COMMIT_BRANCH == "main"
@@ -137,13 +141,13 @@ deploy:staging:
     - |
       ssh admin@$STAGING_HOST "
         echo '$CI_REGISTRY_PASSWORD' | sudo docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin &&
-        sudo docker pull $DOCKER_IMAGE:latest &&
-        sudo docker service update --with-registry-auth --image $DOCKER_IMAGE:latest taiga_taiga-back &&
-        sudo docker service update --with-registry-auth --image $DOCKER_IMAGE:latest taiga_taiga-async
+        sudo docker pull $DOCKER_IMAGE:$DOCKER_TAG &&
+        sudo docker service update --with-registry-auth --image $DOCKER_IMAGE:$DOCKER_TAG taiga_taiga-back &&
+        sudo docker service update --with-registry-auth --image $DOCKER_IMAGE:$DOCKER_TAG taiga_taiga-async
       "
   environment:
     name: staging
-    url: http://$STAGING_HOST
+    url: https://staging.ledevagilles.com
   rules:
     - if: $CI_COMMIT_BRANCH == "staging"
 
@@ -162,12 +166,12 @@ deploy:prod:
   script:
     - ssh $PROD_USER@$PROD_HOST "
         cd /opt/taiga &&
-        docker pull $DOCKER_IMAGE:latest &&
+        docker pull $DOCKER_IMAGE:$DOCKER_TAG &&
         docker stack deploy -c docker-compose.prod.yml taiga
       "
   environment:
     name: production
-    url: http://$PROD_HOST
+    url: https://ledevagilles.com
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
   when: manual
@@ -192,7 +196,7 @@ locust:
   rules:
     - if: $CI_COMMIT_BRANCH == "staging"
 
-# Healtcheck
+# Healthcheck
 healthcheck:staging:
   stage: healthcheck
   image: alpine:latest
