@@ -22,3 +22,14 @@ static
 .direnv
 settings/config.py
 celerybeat-schedule
+
+# Docker
+*.pem
+*.key
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
