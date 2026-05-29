@@ -1,7 +1,6 @@
 stages:
   - test
   - build
-  - push
   - deploy
   - load-test
   - healthcheck
@@ -86,27 +85,9 @@ lint:
     - if: $CI_COMMIT_BRANCH == "staging"
     - if: $CI_COMMIT_BRANCH == "main"
 
-# Build
-build:
+# Build + Push
+build_push:
   stage: build
-  image: docker:24
-  tags:
-    - taiga-runner
-  services:
-    - docker:24-dind
-  before_script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-  script:
-    - docker build -t $DOCKER_IMAGE:$DOCKER_TAG .
-    - docker tag $DOCKER_IMAGE:$DOCKER_TAG $DOCKER_IMAGE:latest
-    - docker tag $DOCKER_IMAGE:$DOCKER_TAG $DOCKER_IMAGE:$DOCKER_TAG_BRANCH
-  rules:
-    - if: $CI_COMMIT_BRANCH == "staging"
-    - if: $CI_COMMIT_BRANCH == "main"
-
-# Push
-push:
-  stage: push
   image: docker:24
   tags:
     - taiga-runner
@@ -128,6 +109,8 @@ push:
 # Deploy staging
 deploy:staging:
   stage: deploy
+  needs:
+    - build_push
   image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
   tags:
     - taiga-runner
@@ -165,6 +148,8 @@ deploy:staging:
 # Deploy prod
 deploy:prod:
   stage: deploy
+  needs:
+    - build_push
   image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
   tags:
     - taiga-runner-prod
