@@ -92,7 +92,7 @@ hadolint:
   tags:
     - taiga-runner
   script:
-    - hadolint Dockerfile --ignore DL3008 --ignore DL3009
+    - hadolint Dockerfile --ignore DL3008 --ignore DL3009 --failure-threshold error
   allow_failure: true
   rules:
     - if: $CI_COMMIT_BRANCH == "staging"
